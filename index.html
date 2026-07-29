@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
@@ -125,6 +125,11 @@ button{font-family:inherit; cursor:pointer;}
 .status.done{background:var(--sage-light); color:var(--sage);}
 .status.pending{background:var(--terracotta-light); color:var(--terracotta);}
 .dot{width:6px; height:6px; border-radius:50%; background:currentColor;}
+.resident-card.risk{border-left-color:var(--terracotta);}
+.card-risk-badge{
+  margin-top:6px; font-size:10.5px; color:var(--terracotta); font-weight:700;
+  font-family:'IBM Plex Mono', monospace;
+}
 
 /* checklist form */
 .form-header{
@@ -187,6 +192,20 @@ textarea.note-input{
 .save-btn:hover{background:#2C4356;}
 
 /* admin */
+.risk-banner{
+  display:flex; align-items:center; flex-wrap:wrap; gap:9px;
+  background:var(--terracotta-light); border:1px solid var(--terracotta);
+  border-radius:6px; padding:11px 14px; margin-bottom:16px;
+}
+.risk-banner-icon{font-size:15px; flex-shrink:0;}
+.risk-banner-label{font-size:13px; font-weight:700; color:var(--terracotta); flex-shrink:0;}
+.risk-banner-chips{display:flex; flex-wrap:wrap; gap:7px;}
+.risk-chip{
+  background:#fff; border:1px solid var(--terracotta); color:var(--ink);
+  border-radius:20px; padding:4px 11px; font-size:12.5px;
+}
+.risk-chip b{color:var(--terracotta); font-family:'IBM Plex Mono', monospace; margin-left:2px;}
+
 .stat-card{
   background:var(--sage); color:#fff; border-radius:6px; padding:20px 22px;
   display:flex; align-items:center; gap:20px; box-shadow:var(--shadow); margin-bottom:20px;
@@ -380,7 +399,6 @@ const FIELD_DEFS = [
   {key:'snack', label:'간식', options:['없음','키위','바나나','기타'], allowOther:true, section:2},
   {key:'probiotics', label:'유산균 복용', options:['복용','미복용','거부','보류'], section:2},
   {key:'stretching', label:'스트레칭', options:['참여','부분참여','거부','금기'], section:2},
-  {key:'abdominalMassage', label:'복부 마사지', options:['시행','미시행','거부','금기'], section:2},
   {key:'vibrationMassage', label:'진동기 마사지', options:['시행','미시행','거부','금기'], section:2},
   {key:'abdominalBloating', label:'복부팽만', options:['있음','없음'], warnValue:'있음', section:3},
   {key:'painExpression', label:'통증 표현', options:['있음','없음'], warnValue:'있음', section:3},
@@ -499,28 +517,56 @@ async function renderList(){
   app.innerHTML = `
     ${topbarHtml('홈으로', 'go-home')}
     <div class="section-title">이용인 명단 (${RESIDENTS.length}명)</div>
+    <div class="loading">데이터를 불러오는 중…</div>
+  `;
+
+  const allRecords = await getAllRecords();
+  const byResident = {};
+  RESIDENTS.forEach(name=>{ byResident[name] = []; });
+  allRecords.forEach(rec=>{
+    if(byResident[rec.resident]) byResident[rec.resident].push(rec);
+  });
+  RESIDENTS.forEach(name=>{
+    byResident[name].sort((a,b)=> a.date < b.date ? 1 : -1); // 최신 날짜 먼저
+  });
+
+  const today = todayStr();
+  const NO_BOWEL_RISK_THRESHOLD = 3;
+  const streaks = {};
+  RESIDENTS.forEach(name=>{ streaks[name] = computeNoBowelStreak(byResident[name]); });
+  const riskResidents = RESIDENTS
+    .map(name => ({name, streak: streaks[name]}))
+    .filter(r => r.streak >= NO_BOWEL_RISK_THRESHOLD)
+    .sort((a,b) => b.streak - a.streak);
+
+  app.innerHTML = `
+    ${topbarHtml('홈으로', 'go-home')}
+    <div class="section-title">이용인 명단 (${RESIDENTS.length}명)</div>
+
+    ${riskResidents.length ? `
+    <div class="risk-banner">
+      <span class="risk-banner-icon">🚨</span>
+      <span class="risk-banner-label">미배변 위험군:</span>
+      <div class="risk-banner-chips">
+        ${riskResidents.map(r=>`<span class="risk-chip">${esc(r.name)}<b>(${r.streak}일)</b></span>`).join('')}
+      </div>
+    </div>
+    ` : ''}
+
     <div class="resident-grid" id="residentGrid">
-      ${RESIDENTS.map(name=>`
-        <button class="resident-card" data-action="open-resident" data-resident="${esc(name)}">
+      ${RESIDENTS.map(name=>{
+        const doneToday = byResident[name][0] && byResident[name][0].date === today;
+        const streak = streaks[name];
+        return `
+        <button class="resident-card ${streak >= NO_BOWEL_RISK_THRESHOLD ? 'risk' : ''}" data-action="open-resident" data-resident="${esc(name)}">
           <div class="name">${esc(name)}</div>
-          <div class="status pending" id="status-${esc(name)}"><span class="dot"></span>확인 중…</div>
+          <div class="status ${doneToday?'done':'pending'}"><span class="dot"></span>${doneToday?'오늘 입력 완료':'오늘 미입력'}</div>
+          ${streak >= NO_BOWEL_RISK_THRESHOLD ? `<div class="card-risk-badge">⚠ 미배변 ${streak}일째</div>` : ''}
         </button>
-      `).join('')}
+      `;
+      }).join('')}
     </div>
   `;
-  const today = todayStr();
-  RESIDENTS.forEach(async name=>{
-    const rec = await getRecord(name, today);
-    const el = document.getElementById(`status-${name}`);
-    if(!el) return;
-    if(rec){
-      el.className = 'status done';
-      el.innerHTML = `<span class="dot"></span>오늘 입력 완료`;
-    }else{
-      el.className = 'status pending';
-      el.innerHTML = `<span class="dot"></span>오늘 미입력`;
-    }
-  });
 }
 
 /* ---------- render: checklist ---------- */
@@ -684,9 +730,25 @@ async function renderAdmin(){
   const circumference = 2*Math.PI*30;
   const dash = circumference * (pct/100);
 
+  const NO_BOWEL_RISK_THRESHOLD = 3;
+  const riskResidents = RESIDENTS
+    .map(name => ({name, streak: computeNoBowelStreak(byResident[name])}))
+    .filter(r => r.streak >= NO_BOWEL_RISK_THRESHOLD)
+    .sort((a,b) => b.streak - a.streak);
+
   app.innerHTML = `
     ${topbarHtml('홈으로', 'go-home')}
     <div class="section-title">전체 현황</div>
+
+    ${riskResidents.length ? `
+    <div class="risk-banner">
+      <span class="risk-banner-icon">🚨</span>
+      <span class="risk-banner-label">미배변 위험군:</span>
+      <div class="risk-banner-chips">
+        ${riskResidents.map(r=>`<span class="risk-chip">${esc(r.name)}<b>(${r.streak}일)</b></span>`).join('')}
+      </div>
+    </div>
+    ` : ''}
 
     <div class="stat-card">
       <svg class="ring" viewBox="0 0 74 74">
@@ -741,6 +803,22 @@ const CHART_DEFS = [
   {key:'vibrationMassage', label:'진동기 마사지 시행', max:1, yTop:'시행', yBottom:'미시행/거부',
     valueFn:v=>({'시행':1,'미시행':0,'거부':0,'금기':0})[v] ?? null},
 ];
+
+/* 최근 기록부터 거슬러 올라가며 연속으로 배변이 없었던 일수 계산
+   (배변 '있음' 기록을 만나면 중단, 기록이 아예 없는 날은 집계하지 않고 중단) */
+function computeNoBowelStreak(recordsDescending){
+  let streak = 0;
+  for(const r of recordsDescending){
+    if(r.bowel === '없음'){
+      streak++;
+    }else if(r.bowel === '있음'){
+      break;
+    }else{
+      break;
+    }
+  }
+  return streak;
+}
 
 function filterByRange(records, days){
   if(days >= 999999) return records;
