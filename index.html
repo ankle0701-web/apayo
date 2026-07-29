@@ -17,6 +17,8 @@
   --terracotta:#C85A3E;
   --terracotta-light:#F5E2DA;
   --gold:#8A96A3;
+  --amber:#C99A3D;
+  --amber-light:#F5EAD3;
   --card:#FFFFFF;
   --line:#DCE2E8;
   --danger:#C0392B;
@@ -34,7 +36,8 @@ body{
 }
 h1,h2,h3{font-family:'IBM Plex Sans KR', sans-serif; margin:0; font-weight:700;}
 button{font-family:inherit; cursor:pointer;}
-#app{max-width:640px; margin:0 auto; padding:20px 16px 80px;}
+#app{max-width:640px; margin:0 auto; padding:20px 16px 80px; transition:max-width .15s ease;}
+#app.admin-wide{max-width:1180px;}
 
 /* header */
 .topbar{
@@ -217,10 +220,21 @@ textarea.note-input{
 .pending-chips{display:flex; flex-wrap:wrap; gap:6px; margin-top:12px;}
 .chip{background:rgba(255,255,255,0.16); padding:4px 10px; border-radius:3px; font-size:11px; font-family:'IBM Plex Mono', monospace;}
 
-.admin-row{
-  background:var(--card); border:1px solid var(--line); border-radius:6px;
-  padding:14px 16px; margin-bottom:9px;
+/* admin tabs */
+.admin-tabs{display:flex; gap:8px; margin-bottom:16px; border-bottom:1px solid var(--line);}
+.admin-tab-btn{
+  background:none; border:none; padding:10px 4px; font-size:13.5px; font-weight:600;
+  color:var(--ink-soft); border-bottom:2px solid transparent; margin-bottom:-1px;
 }
+.admin-tab-btn.active{color:var(--sage); border-bottom-color:var(--sage);}
+.admin-tab-btn:hover{color:var(--sage);}
+
+.analysis-card{
+  background:var(--card); border:1px solid var(--line); border-radius:6px;
+  padding:16px; box-shadow:var(--shadow);
+}
+.range-btn-group.compact{margin-bottom:0; flex:1; min-width:220px;}
+.analysis-grid{display:grid; grid-template-columns:1fr; gap:20px; margin-top:14px;}
 
 /* stats */
 .range-btn-group{display:flex; gap:8px; margin-bottom:14px;}
@@ -229,7 +243,6 @@ textarea.note-input{
   padding:8px 6px; font-size:12px; color:var(--ink-soft); font-family:'IBM Plex Mono', monospace;
 }
 .range-btn.active{background:var(--sage); border-color:var(--sage); color:#fff; font-weight:700;}
-.section-hint{font-size:12px; color:var(--ink-soft); margin:-6px 0 12px;}
 .stat-period-note{font-size:11px; color:var(--ink-soft); margin-bottom:10px; font-family:'IBM Plex Mono', monospace;}
 .detail-tab-title{font-size:13px; font-weight:700; color:var(--sage); margin-bottom:8px; display:flex; align-items:center; justify-content:space-between; gap:8px;}
 .print-btn{
@@ -258,14 +271,53 @@ textarea.note-input{
   border:1px solid var(--line); border-radius:5px; padding:6px 9px; font-size:13px;
   font-family:'IBM Plex Mono', monospace; background:var(--paper); color:var(--ink);
 }
-.admin-row-top{display:flex; align-items:center; justify-content:space-between; cursor:pointer;}
-.admin-row-top .name{font-weight:700; font-size:14.5px;}
-.admin-row-top .date{font-size:11px; color:var(--ink-soft); font-family:'IBM Plex Mono', monospace;}
-.admin-summary{display:flex; flex-wrap:wrap; gap:6px; margin-top:9px;}
-.mini-chip{font-size:11px; padding:3px 8px; border-radius:3px; background:var(--sage-light); color:var(--sage); font-family:'IBM Plex Mono', monospace;}
-.mini-chip.alert{background:var(--terracotta-light); color:var(--terracotta);}
-.detail-panel{display:none; margin-top:12px; border-top:1px dashed var(--line); padding-top:10px;}
-.detail-panel.show{display:block;}
+
+/* calendar */
+.calendar-card{
+  background:var(--card); border:1px solid var(--line); border-radius:6px;
+  padding:16px; margin-bottom:20px; box-shadow:var(--shadow);
+}
+.calendar-controls{display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:12px; flex-wrap:wrap;}
+.calendar-title{font-size:15px; font-weight:700; color:var(--ink);}
+.calendar-subtitle{font-size:11.5px; color:var(--ink-soft); margin-top:2px;}
+.calendar-nav{display:flex; align-items:center; gap:6px;}
+.cal-nav-btn{
+  background:var(--paper); border:1px solid var(--line); border-radius:5px;
+  padding:6px 10px; font-size:12px; color:var(--ink-soft); font-family:'IBM Plex Mono', monospace;
+}
+.cal-nav-btn:hover{border-color:var(--sage); color:var(--sage);}
+.calendar-month-label{font-size:13.5px; font-weight:700; font-family:'IBM Plex Mono', monospace; min-width:78px; text-align:center; display:inline-block;}
+.calendar-legend{display:flex; gap:14px; font-size:11px; color:var(--ink-soft); margin-bottom:10px; flex-wrap:wrap;}
+.calendar-legend span{display:inline-flex; align-items:center; gap:5px;}
+.legend-dot{width:8px; height:8px; border-radius:50%; display:inline-block; flex-shrink:0;}
+.calendar-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:4px;}
+.calendar-weekday{text-align:center; font-size:10.5px; color:var(--ink-soft); font-weight:700; padding-bottom:4px; font-family:'IBM Plex Mono', monospace;}
+.calendar-day{
+  aspect-ratio:1; border-radius:5px; border:1px solid var(--line); background:var(--paper);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  font-size:11px; cursor:pointer;
+}
+.calendar-day:hover{border-color:var(--sage);}
+.calendar-day.empty{border:none; background:none; cursor:default;}
+.calendar-day.day-good{background:var(--sage-light); border-color:var(--sage-line);}
+.calendar-day.day-mixed{background:var(--amber-light); border-color:var(--amber);}
+.calendar-day.day-warn{background:var(--terracotta-light); border-color:var(--terracotta);}
+.calendar-day.today{outline:2px solid var(--sage); outline-offset:-2px;}
+.calendar-day .d-num{font-weight:700; font-family:'IBM Plex Mono', monospace; color:var(--ink);}
+.calendar-day .d-frac{font-size:9px; font-family:'IBM Plex Mono', monospace; color:var(--ink-soft);}
+.calendar-day.day-good .d-frac{color:var(--sage); font-weight:700;}
+.calendar-day.day-mixed .d-frac{color:#9C7A26; font-weight:700;}
+.calendar-day.day-warn .d-frac{color:var(--terracotta); font-weight:700;}
+.calendar-day-detail{margin-top:12px; border-top:1px dashed var(--line); padding-top:10px;}
+
+.day-breakdown .day-table{width:100%; border-collapse:collapse; font-size:12.5px; margin-top:8px;}
+.day-table th{
+  text-align:left; font-size:10.5px; color:var(--ink-soft); font-weight:700;
+  padding:5px 8px; border-bottom:1px solid var(--line); font-family:'IBM Plex Mono', monospace;
+}
+.day-table td{padding:6px 8px; border-bottom:1px solid #EEF1F4;}
+.day-table tr.row-warn{background:var(--terracotta-light);}
+.day-table .cell-empty{color:var(--ink-soft); font-style:italic; font-size:11.5px;}
 .detail-item{display:flex; justify-content:space-between; font-size:12.5px; padding:5px 0; border-bottom:1px solid #EEF1F4;}
 .detail-item .k{color:var(--ink-soft);}
 .detail-item .v{font-weight:600;}
@@ -311,6 +363,14 @@ textarea.note-input{
   .resident-grid{grid-template-columns:1fr;}
 }
 
+/* 넓은 화면(전체 현황 대시보드)에서 2단 레이아웃 */
+@media(min-width:760px){
+  #app.admin-wide .analysis-grid{grid-template-columns:1.3fr 1fr;}
+  #app.admin-wide .stat-card{max-width:520px;}
+  #app.admin-wide .calendar-day{font-size:12.5px;}
+  #app.admin-wide .calendar-card, #app.admin-wide .analysis-card{padding:22px 26px;}
+}
+
 /* ---------- print ---------- */
 @media print{
   body{background:#fff;}
@@ -343,14 +403,12 @@ textarea.note-input{
   body.printing-checklist .other-input{border:none; padding:0; background:none;}
   body.printing-checklist .note-input{border:1px solid #ccc; background:none;}
 
-  /* 관리자 인쇄: 클릭한 이용인 카드만 보이게 */
+  /* 관리자(개인별 심층분석) 인쇄: 상단 탭/선택 UI는 숨기고 그래프·요약·기록만 */
   body.printing-admin .stat-card, body.printing-admin .refresh-btn,
-  body.printing-admin .range-btn-group, body.printing-admin .section-hint,
-  body.printing-admin .section-title{display:none;}
-  body.printing-admin .admin-row{display:none;}
-  body.printing-admin .admin-row.print-target{display:block !important; border:none; padding:0;}
-  body.printing-admin .admin-row.print-target .detail-panel{display:block !important;}
-  body.printing-admin .admin-row-top{cursor:default;}
+  body.printing-admin .risk-banner, body.printing-admin .admin-tabs,
+  body.printing-admin .section-hint, body.printing-admin .section-title{display:none;}
+  body.printing-admin .analysis-card{box-shadow:none; border:none; padding:0;}
+  body.printing-admin .calendar-controls select, body.printing-admin .range-btn-group{display:none;}
   body.printing-admin .date-select-row select{border:none; background:none; font-weight:700;}
   body.printing-admin .mini-chart-block{break-inside:avoid;}
   body.printing-admin .detail-item{break-inside:avoid;}
@@ -484,10 +542,15 @@ async function getAllRecords(){
 let adminAllRecords = [];
 let adminByResident = {};
 let adminStatRangeDays = 30;
+let adminCalendarMonth = new Date();
+let adminActiveTab = 'calendar';
+let adminAnalysisResident = null;
 
 /* ---------- render: home ---------- */
 function renderHome(){
-  document.getElementById('app').innerHTML = `
+  const app = document.getElementById('app');
+  app.classList.remove('admin-wide');
+  app.innerHTML = `
     <div class="hero">
       <div class="hero-photo-wrap">
         <img src="data:image/jpeg;base64,${SAHA_HOUSE_PHOTO}" alt="사하의집 전경">
@@ -514,6 +577,7 @@ function renderHome(){
 /* ---------- render: resident list ---------- */
 async function renderList(){
   const app = document.getElementById('app');
+  app.classList.remove('admin-wide');
   app.innerHTML = `
     ${topbarHtml('홈으로', 'go-home')}
     <div class="section-title">이용인 명단 (${RESIDENTS.length}명)</div>
@@ -574,6 +638,7 @@ async function renderChecklist(resident, date){
   currentResident = resident;
   currentDate = date;
   const app = document.getElementById('app');
+  app.classList.remove('admin-wide');
   app.innerHTML = `${topbarHtml('명단으로', 'go-list')}<div class="loading">불러오는 중…</div>`;
   const existing = await getRecord(resident, date);
   currentForm = existing ? {...existing} : {};
@@ -669,6 +734,7 @@ function checkAdminAccess(){
 
 function renderAdminGate(){
   const app = document.getElementById('app');
+  app.classList.remove('admin-wide');
   app.innerHTML = `
     ${topbarHtml('홈으로', 'go-home')}
     <div class="gate-wrap">
@@ -704,8 +770,197 @@ function submitAdminPassword(){
 }
 
 /* ---------- render: admin ---------- */
+function renderCalendarSection(){
+  return `
+    <div class="calendar-card">
+      <div class="calendar-controls">
+        <div class="calendar-title-block">
+          <div class="calendar-title">전체 이용인 배변 일지</div>
+          <div class="calendar-subtitle">날짜 칸을 누르면 그날 전체 명단이 보여요</div>
+        </div>
+        <div class="calendar-nav">
+          <button type="button" class="cal-nav-btn" data-action="cal-prev-month">◀</button>
+          <span class="calendar-month-label" id="calendarMonthLabel"></span>
+          <button type="button" class="cal-nav-btn" data-action="cal-today">오늘</button>
+          <button type="button" class="cal-nav-btn" data-action="cal-next-month">▶</button>
+        </div>
+      </div>
+      <div class="calendar-legend">
+        <span><span class="legend-dot" style="background:var(--sage)"></span>대부분 배변 (70%↑)</span>
+        <span><span class="legend-dot" style="background:var(--amber)"></span>일부만 배변</span>
+        <span><span class="legend-dot" style="background:var(--terracotta)"></span>대부분 미배변</span>
+        <span><span class="legend-dot" style="background:var(--line)"></span>기록 없음</span>
+      </div>
+      <div id="calendarGrid"></div>
+      <div id="calendarDayDetail"></div>
+    </div>
+  `;
+}
+
+function renderCalendarGrid(){
+  const gridEl = document.getElementById('calendarGrid');
+  const labelEl = document.getElementById('calendarMonthLabel');
+  if(!gridEl || !labelEl) return;
+
+  const year = adminCalendarMonth.getFullYear();
+  const month = adminCalendarMonth.getMonth();
+  labelEl.textContent = `${year}년 ${month+1}월`;
+
+  // 날짜별로 전체 이용인 기록을 모아둔 맵 생성
+  const byDate = {};
+  RESIDENTS.forEach(name=>{
+    (adminByResident[name] || []).forEach(r=>{
+      if(!byDate[r.date]) byDate[r.date] = {};
+      byDate[r.date][name] = r;
+    });
+  });
+
+  const startWeekday = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month+1, 0).getDate();
+  const todayStrVal = todayStr();
+  const weekdayLabels = ['일','월','화','수','목','금','토'];
+  const total = RESIDENTS.length;
+
+  let cellsHtml = weekdayLabels.map(w=>`<div class="calendar-weekday">${w}</div>`).join('');
+  for(let i=0;i<startWeekday;i++){
+    cellsHtml += `<div class="calendar-day empty"></div>`;
+  }
+  for(let d=1; d<=daysInMonth; d++){
+    const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const dayRecords = byDate[dateStr] || {};
+    let yes = 0, recorded = 0;
+    RESIDENTS.forEach(name=>{
+      const r = dayRecords[name];
+      if(r && r.bowel){
+        recorded++;
+        if(r.bowel === '있음') yes++;
+      }
+    });
+
+    let cls = 'calendar-day';
+    if(recorded > 0){
+      const ratio = yes / total;
+      if(ratio >= 0.7) cls += ' day-good';
+      else if(ratio >= 0.4) cls += ' day-mixed';
+      else cls += ' day-warn';
+    }
+    if(dateStr === todayStrVal) cls += ' today';
+
+    cellsHtml += `
+      <div class="${cls}" data-action="cal-day-click" data-date="${dateStr}">
+        <span class="d-num">${d}</span>
+        ${recorded > 0 ? `<span class="d-frac">${yes}/${total}</span>` : ''}
+      </div>
+    `;
+  }
+
+  gridEl.innerHTML = `<div class="calendar-grid">${cellsHtml}</div>`;
+}
+
+function renderDayBreakdown(dateStr){
+  const rows = RESIDENTS.map(name=>{
+    const records = adminByResident[name] || [];
+    const rec = records.find(r => r.date === dateStr);
+    return {name, rec};
+  });
+  return `
+    <div class="day-breakdown">
+      <div class="detail-tab-title">${esc(dateStr)} 전체 명단</div>
+      <table class="day-table">
+        <thead>
+          <tr><th>이름</th><th>배변</th><th>배변양</th><th>브리스톨</th></tr>
+        </thead>
+        <tbody>
+          ${rows.map(({name, rec})=>`
+            <tr class="${rec && rec.bowel==='없음' ? 'row-warn' : ''}">
+              <td>${esc(name)}</td>
+              <td>${rec && rec.bowel ? esc(rec.bowel) : '<span class="cell-empty">미기록</span>'}</td>
+              <td>${rec && rec.bowelAmount ? esc(rec.bowelAmount) : '-'}</td>
+              <td>${rec && rec.bristol ? esc(rec.bristol) : '-'}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function renderAdminTabContent(){
+  const container = document.getElementById('adminTabContent');
+  if(!container) return;
+  if(adminActiveTab === 'calendar'){
+    container.innerHTML = renderCalendarSection();
+    renderCalendarGrid();
+  }else{
+    container.innerHTML = renderAnalysisSection();
+    renderAnalysisContent();
+  }
+}
+
+function renderAnalysisSection(){
+  if(!adminAnalysisResident || !RESIDENTS.includes(adminAnalysisResident)){
+    adminAnalysisResident = RESIDENTS[0];
+  }
+  return `
+    <div class="analysis-card">
+      <div class="calendar-controls">
+        <select id="analysisResidentSelect" class="date-select">
+          ${RESIDENTS.map(n=>`<option value="${esc(n)}" ${n===adminAnalysisResident?'selected':''}>${esc(n)}</option>`).join('')}
+        </select>
+        <div class="range-btn-group compact" id="rangeBtnGroup">
+          <button class="range-btn ${adminStatRangeDays===7?'active':''}" data-action="set-range" data-days="7">최근 7일</button>
+          <button class="range-btn ${adminStatRangeDays===30?'active':''}" data-action="set-range" data-days="30">최근 30일</button>
+          <button class="range-btn ${adminStatRangeDays===999999?'active':''}" data-action="set-range" data-days="999999">전체 기간</button>
+        </div>
+      </div>
+      <div class="print-header" id="analysisPrintHeader"></div>
+      <div id="analysisContent"></div>
+    </div>
+  `;
+}
+
+function renderAnalysisContent(){
+  const el = document.getElementById('analysisContent');
+  if(!el) return;
+  const name = adminAnalysisResident;
+  const records = adminByResident[name] || [];
+  if(records.length === 0){
+    el.innerHTML = `<div class="no-record" style="padding:16px 0;">${esc(name)}님의 기록이 없습니다</div>`;
+    return;
+  }
+  const ascending = [...records].reverse();
+  const filtered = filterByRange(ascending, adminStatRangeDays);
+  const latest = records[0];
+
+  el.innerHTML = `
+    <div class="analysis-grid">
+      <div class="analysis-charts">
+        <div class="detail-tab-title">
+          📈 항목별 추이
+          <button type="button" class="print-btn" data-action="print-analysis">🖨 인쇄</button>
+        </div>
+        ${renderResidentCharts(filtered)}
+      </div>
+      <div class="analysis-side">
+        <div class="detail-tab-title">📝 요약 보기</div>
+        ${renderInsightsSection(filtered)}
+
+        <div class="detail-tab-title" style="margin-top:16px;">📋 날짜별 상세 기록</div>
+        <div class="date-select-row">
+          <label>조회할 날짜</label>
+          <select class="date-select" id="dateSelect-${esc(name)}" data-resident="${esc(name)}">
+            ${records.map(r=>`<option value="${r.date}">${r.date}</option>`).join('')}
+          </select>
+        </div>
+        <div id="detailFields-${esc(name)}">${renderDetailFields(latest)}</div>
+      </div>
+    </div>
+  `;
+}
+
 async function renderAdmin(){
   const app = document.getElementById('app');
+  app.classList.add('admin-wide');
   app.innerHTML = `
     ${topbarHtml('홈으로', 'go-home')}
     <div class="section-title">전체 현황</div>
@@ -767,19 +1022,15 @@ async function renderAdmin(){
 
     <button class="refresh-btn" data-action="go-admin">새로고침</button>
 
-    <div class="section-title">이용인별 기록 · 추이</div>
-    <div class="section-hint">이용인을 눌러 항목별 추이 그래프와 날짜별 기록을 확인하세요</div>
-    <div class="range-btn-group" id="rangeBtnGroup">
-      <button class="range-btn ${adminStatRangeDays===7?'active':''}" data-action="set-range" data-days="7">최근 7일</button>
-      <button class="range-btn ${adminStatRangeDays===30?'active':''}" data-action="set-range" data-days="30">최근 30일</button>
-      <button class="range-btn ${adminStatRangeDays===999999?'active':''}" data-action="set-range" data-days="999999">전체 기간</button>
+    <div class="admin-tabs">
+      <button class="admin-tab-btn ${adminActiveTab==='calendar'?'active':''}" data-action="admin-tab" data-tab="calendar">📅 일지 달력</button>
+      <button class="admin-tab-btn ${adminActiveTab==='analysis'?'active':''}" data-action="admin-tab" data-tab="analysis">📊 개인별 심층분석</button>
     </div>
-    <div id="residentRowsContainer">
-      ${RESIDENTS.map(name=>renderAdminRow(name, byResident[name])).join('')}
-    </div>
+    <div id="adminTabContent"></div>
   `;
 
   adminByResident = byResident;
+  renderAdminTabContent();
 }
 
 /* 개인별 추이 선그래프에 쓸 항목 정의 (범주형 값을 숫자로 변환) */
@@ -1045,64 +1296,6 @@ function renderInsightsSection(filtered){
   `;
 }
 
-function renderAdminRow(name, records){
-  if(!records || records.length === 0){
-    return `
-      <div class="admin-row">
-        <div class="admin-row-top">
-          <div class="name">${esc(name)}</div>
-          <div class="date">기록 없음</div>
-        </div>
-      </div>
-    `;
-  }
-  const latest = records[0];
-  const doneToday = latest.date === todayStr();
-  const ascending = [...records].reverse();
-  const filtered = filterByRange(ascending, adminStatRangeDays);
-  const summaryFields = [
-    {k:'배변', v:latest.bowel},
-    {k:'배변양', v:latest.bowelAmount},
-    {k:'브리스톨', v:latest.bristol},
-    {k:'복부팽만', v:latest.abdominalBloating, alert:latest.abdominalBloating==='있음'},
-    {k:'통증', v:latest.painExpression, alert:latest.painExpression==='있음'},
-    {k:'구토', v:latest.vomiting, alert:latest.vomiting==='있음'},
-  ].filter(x=>x.v);
-
-  return `
-    <div class="admin-row">
-      <div class="admin-row-top" data-action="toggle-detail" data-resident="${esc(name)}">
-        <div class="name">${esc(name)} ${doneToday?'':'<span style="color:#C85A3E;font-size:11px;font-weight:400;">(오늘 미입력)</span>'}</div>
-        <div class="date">${esc(latest.date)} 외 ${records.length}건</div>
-      </div>
-      <div class="admin-summary">
-        ${summaryFields.map(f=>`<span class="mini-chip ${f.alert?'alert':''}">${esc(f.k)}: ${esc(f.v)}</span>`).join('')}
-      </div>
-      <div class="detail-panel" id="detail-${esc(name)}">
-        <div class="print-header"></div>
-        <div class="detail-tab-title">
-          📈 항목별 추이
-          <button type="button" class="print-btn" data-action="print-admin-row" data-resident="${esc(name)}">🖨 이 기록 인쇄</button>
-        </div>
-        ${renderResidentCharts(filtered)}
-
-        <div class="detail-tab-title" style="margin-top:16px;">📝 요약 보기</div>
-        ${renderInsightsSection(filtered)}
-
-        <div class="detail-tab-title" style="margin-top:16px;">📋 날짜별 상세 기록</div>
-        <div class="date-select-row">
-          <label>조회할 날짜</label>
-
-          <select class="date-select" id="dateSelect-${esc(name)}" data-resident="${esc(name)}">
-            ${records.map(r=>`<option value="${r.date}">${r.date}</option>`).join('')}
-          </select>
-        </div>
-        <div id="detailFields-${esc(name)}">${renderDetailFields(latest)}</div>
-      </div>
-    </div>
-  `;
-}
-
 function renderDetailFields(rec){
   if(!rec) return `<div class="no-record">기록 없음</div>`;
   return `
@@ -1147,24 +1340,40 @@ document.getElementById('app').addEventListener('click', async (e)=>{
     if(action === 'open-resident'){
       return renderChecklist(actionEl.dataset.resident, todayStr());
     }
-    if(action === 'toggle-detail'){
-      const panel = document.getElementById(`detail-${actionEl.dataset.resident}`);
-      if(panel) panel.classList.toggle('show');
+    if(action === 'admin-tab'){
+      adminActiveTab = actionEl.dataset.tab;
+      document.querySelectorAll('.admin-tab-btn').forEach(b=>b.classList.remove('active'));
+      actionEl.classList.add('active');
+      renderAdminTabContent();
       return;
     }
     if(action === 'set-range'){
       adminStatRangeDays = parseInt(actionEl.dataset.days, 10);
       document.querySelectorAll('.range-btn').forEach(b=>b.classList.remove('active'));
-      actionEl.classList.add('active');
-      const container = document.getElementById('residentRowsContainer');
-      if(container){
-        const openNames = Array.from(container.querySelectorAll('.detail-panel.show'))
-          .map(el => el.id.replace('detail-', ''));
-        container.innerHTML = RESIDENTS.map(name=>renderAdminRow(name, adminByResident[name])).join('');
-        openNames.forEach(n=>{
-          const panel = document.getElementById(`detail-${n}`);
-          if(panel) panel.classList.add('show');
-        });
+      document.querySelectorAll(`.range-btn[data-days="${actionEl.dataset.days}"]`).forEach(b=>b.classList.add('active'));
+      renderAnalysisContent();
+      return;
+    }
+    if(action === 'cal-prev-month'){
+      adminCalendarMonth.setMonth(adminCalendarMonth.getMonth() - 1);
+      renderCalendarGrid();
+      return;
+    }
+    if(action === 'cal-next-month'){
+      adminCalendarMonth.setMonth(adminCalendarMonth.getMonth() + 1);
+      renderCalendarGrid();
+      return;
+    }
+    if(action === 'cal-today'){
+      adminCalendarMonth = new Date();
+      renderCalendarGrid();
+      return;
+    }
+    if(action === 'cal-day-click'){
+      const dateStr = actionEl.dataset.date;
+      const detailEl = document.getElementById('calendarDayDetail');
+      if(detailEl){
+        detailEl.innerHTML = `<div class="calendar-day-detail">${renderDayBreakdown(dateStr)}</div>`;
       }
       return;
     }
@@ -1175,15 +1384,9 @@ document.getElementById('app').addEventListener('click', async (e)=>{
       window.print();
       return;
     }
-    if(action === 'print-admin-row'){
-      const resident = actionEl.dataset.resident;
-      const row = actionEl.closest('.admin-row');
-      document.querySelectorAll('.admin-row').forEach(r=>r.classList.remove('print-target'));
-      if(row){
-        row.classList.add('print-target');
-        const header = row.querySelector('.print-header');
-        if(header) header.textContent = `사하의집 · ${resident} 변비 관리 기록 (조회일: ${todayStr()})`;
-      }
+    if(action === 'print-analysis'){
+      const header = document.getElementById('analysisPrintHeader');
+      if(header) header.textContent = `사하의집 · ${adminAnalysisResident} 변비 관리 기록 (조회일: ${todayStr()})`;
       document.body.classList.add('printing-admin');
       window.print();
       return;
@@ -1259,6 +1462,11 @@ document.getElementById('app').addEventListener('input', (e)=>{
 });
 
 document.getElementById('app').addEventListener('change', (e)=>{
+  if(e.target.id === 'analysisResidentSelect'){
+    adminAnalysisResident = e.target.value;
+    renderAnalysisContent();
+    return;
+  }
   if(e.target.classList.contains('date-select')){
     const resident = e.target.dataset.resident;
     const selectedDate = e.target.value;
@@ -1270,7 +1478,6 @@ document.getElementById('app').addEventListener('change', (e)=>{
 
 window.addEventListener('afterprint', ()=>{
   document.body.classList.remove('printing-checklist', 'printing-admin');
-  document.querySelectorAll('.admin-row.print-target').forEach(r=>r.classList.remove('print-target'));
 });
 
 /* init */
