@@ -290,24 +290,32 @@ textarea.note-input{
 .calendar-legend{display:flex; gap:14px; font-size:11px; color:var(--ink-soft); margin-bottom:10px; flex-wrap:wrap;}
 .calendar-legend span{display:inline-flex; align-items:center; gap:5px;}
 .legend-dot{width:8px; height:8px; border-radius:50%; display:inline-block; flex-shrink:0;}
-.calendar-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:4px;}
-.calendar-weekday{text-align:center; font-size:10.5px; color:var(--ink-soft); font-weight:700; padding-bottom:4px; font-family:'IBM Plex Mono', monospace;}
+.calendar-scroll{overflow-x:auto; padding-bottom:6px;}
+.calendar-grid{display:grid; grid-template-columns:repeat(7,minmax(138px,1fr)); gap:8px; min-width:1014px;}
+.calendar-weekday{text-align:center; font-size:12px; color:var(--ink-soft); font-weight:700; padding:7px 0; font-family:'IBM Plex Mono', monospace;}
 .calendar-day{
-  aspect-ratio:1; border-radius:5px; border:1px solid var(--line); background:var(--paper);
-  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
-  font-size:11px; cursor:pointer;
+  min-height:188px; border-radius:14px; border:1px solid var(--line); background:var(--card);
+  display:block; position:relative; padding:10px 9px; font-size:11px; cursor:pointer;
+  box-shadow:0 4px 12px rgba(34,49,63,.045); transition:.2s ease;
 }
-.calendar-day:hover{border-color:var(--sage);}
+.calendar-day:hover{border-color:var(--sage); transform:translateY(-2px); box-shadow:0 10px 20px rgba(55,82,103,.10);}
 .calendar-day.empty{border:none; background:none; cursor:default;}
-.calendar-day.day-good{background:var(--sage-light); border-color:var(--sage-line);}
-.calendar-day.day-mixed{background:var(--amber-light); border-color:var(--amber);}
-.calendar-day.day-warn{background:var(--terracotta-light); border-color:var(--terracotta);}
+.calendar-day.day-good,.calendar-day.day-mixed,.calendar-day.day-warn{background:var(--card);}
 .calendar-day.today{outline:2px solid var(--sage); outline-offset:-2px;}
-.calendar-day .d-num{font-weight:700; font-family:'IBM Plex Mono', monospace; color:var(--ink);}
-.calendar-day .d-frac{font-size:9px; font-family:'IBM Plex Mono', monospace; color:var(--ink-soft);}
+.calendar-day .day-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;}
+.calendar-day .d-num{font-size:13px; font-weight:700; font-family:'IBM Plex Mono', monospace; color:var(--ink);}
+.calendar-day .d-frac{font-size:10px; font-family:'IBM Plex Mono', monospace; color:var(--ink-soft);}
 .calendar-day.day-good .d-frac{color:var(--sage); font-weight:700;}
 .calendar-day.day-mixed .d-frac{color:#9C7A26; font-weight:700;}
 .calendar-day.day-warn .d-frac{color:var(--terracotta); font-weight:700;}
+.calendar-residents{display:flex; flex-direction:column; gap:4px;}
+.calendar-resident-row{display:flex; align-items:center; min-height:15px; padding:3px 5px; border-radius:6px; border:1px solid #E8ECEF; background:var(--paper); color:var(--ink-soft); font-size:9.5px; line-height:1.15;}
+.calendar-resident-row.recorded{background:var(--sage-light); border-color:var(--sage-line); color:var(--sage); font-weight:600;}
+.calendar-resident-row.no-bowel{background:var(--terracotta-light); border-color:#E7BDB1; color:var(--terracotta);}
+.calendar-check{width:10px; height:10px; margin-right:4px; flex-shrink:0; border:1px solid #C8D0D5; border-radius:3px; background:#fff; position:relative;}
+.calendar-resident-row.recorded .calendar-check{border-color:var(--sage); background:var(--sage);}
+.calendar-resident-row.recorded .calendar-check::after{content:''; position:absolute; left:2px; top:0; width:3px; height:6px; border:solid #fff; border-width:0 1.5px 1.5px 0; transform:rotate(45deg);}
+.calendar-resident-row.no-bowel .calendar-check{border-color:var(--terracotta); background:var(--terracotta);}
 .calendar-day-detail{margin-top:12px; border-top:1px dashed var(--line); padding-top:10px;}
 
 .day-breakdown .day-table{width:100%; border-collapse:collapse; font-size:12.5px; margin-top:8px;}
@@ -791,7 +799,7 @@ function renderCalendarSection(){
         <span><span class="legend-dot" style="background:var(--terracotta)"></span>대부분 미배변</span>
         <span><span class="legend-dot" style="background:var(--line)"></span>기록 없음</span>
       </div>
-      <div id="calendarGrid"></div>
+      <div class="calendar-scroll"><div id="calendarGrid"></div></div>
       <div id="calendarDayDetail"></div>
     </div>
   `;
@@ -846,10 +854,16 @@ function renderCalendarGrid(){
     }
     if(dateStr === todayStrVal) cls += ' today';
 
+    const residentRows = RESIDENTS.map(name=>{
+      const rec = dayRecords[name];
+      const rowClass = rec ? (rec.bowel === '없음' ? 'recorded no-bowel' : 'recorded') : '';
+      return `<div class="calendar-resident-row ${rowClass}"><span class="calendar-check"></span>${esc(name)}</div>`;
+    }).join('');
+
     cellsHtml += `
       <div class="${cls}" data-action="cal-day-click" data-date="${dateStr}">
-        <span class="d-num">${d}</span>
-        ${recorded > 0 ? `<span class="d-frac">${yes}/${total}</span>` : ''}
+        <div class="day-head"><span class="d-num">${d}</span><span class="d-frac">${recorded}/${total} 입력</span></div>
+        <div class="calendar-residents">${residentRows}</div>
       </div>
     `;
   }
@@ -1055,18 +1069,26 @@ const CHART_DEFS = [
     valueFn:v=>({'시행':1,'미시행':0,'거부':0,'금기':0})[v] ?? null},
 ];
 
-/* 최근 기록부터 거슬러 올라가며 연속으로 배변이 없었던 일수 계산
-   (배변 '있음' 기록을 만나면 중단, 기록이 아예 없는 날은 집계하지 않고 중단) */
+/* 남자 생활관과 같은 기준으로 오늘부터 거슬러 올라가며 미배변 일수 계산.
+   해당 날짜에 '배변 있음' 기록이 있으면 중단하고, '없음' 또는 미기록 날짜는
+   미배변 일수에 포함한다. 비정상적인 장기 반복을 막기 위해 최대 60일까지 계산한다. */
 function computeNoBowelStreak(recordsDescending){
+  const recordsByDate = new Map();
+  recordsDescending.forEach(r=>{
+    if(r && r.date) recordsByDate.set(r.date, r);
+  });
+
   let streak = 0;
-  for(const r of recordsDescending){
-    if(r.bowel === '없음'){
-      streak++;
-    }else if(r.bowel === '있음'){
-      break;
-    }else{
-      break;
-    }
+  const checkDate = new Date();
+  checkDate.setHours(12, 0, 0, 0);
+
+  while(streak < 60){
+    const dateStr = `${checkDate.getFullYear()}-${String(checkDate.getMonth()+1).padStart(2,'0')}-${String(checkDate.getDate()).padStart(2,'0')}`;
+    const record = recordsByDate.get(dateStr);
+    if(record && record.bowel === '있음') break;
+
+    streak++;
+    checkDate.setDate(checkDate.getDate() - 1);
   }
   return streak;
 }
